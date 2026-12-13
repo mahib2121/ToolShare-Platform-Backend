@@ -31,13 +31,11 @@ export class AdminController {
     private readonly categoryService: CategoryService,
   ) {}
 
-
   // GET /admin/listall
   @Get('listall')
   getAllAdmin() {
     return this.adminService.getAllAdmin();
   }
-
 
   // CATEGORY
   // URL:  http://localhost:7000/admin/categories
@@ -72,7 +70,6 @@ export class AdminController {
   deleteCategory(@Param('id', ParseIntPipe) id: number) {
     return this.categoryService.remove(id);
   }
-
 
   // TOOL MANAGEMENT
   @Patch('tools/:id/status')

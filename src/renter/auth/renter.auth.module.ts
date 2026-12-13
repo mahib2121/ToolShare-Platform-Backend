@@ -6,9 +6,7 @@ import { RenterAuthController } from './renter.auth.controller';
 import { RenterAuthService } from './renter.auth.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Renter]),
-  ],
+  imports: [TypeOrmModule.forFeature([Renter])],
   controllers: [RenterAuthController],
   providers: [RenterAuthService],
   exports: [RenterAuthService],

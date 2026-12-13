@@ -24,9 +24,8 @@ export class PaymentService {
     @InjectRepository(OrderList)
     private readonly orderRepository: Repository<OrderList>,
   ) {
-    this.stripe = new Stripe(process.env.STRIPE_SECRIT_KEY as string);
+    this.stripe = new Stripe(process.env.STRIPE_SECRIT_KEY);
   }
-
 
   // CREATE STRIPE CHECKOUT SESSION
   async createPayment(renterId: number, orderId: number) {
@@ -199,8 +198,6 @@ export class PaymentService {
     };
   }
 
-
-
   // GET /payment/status/:orderId
   async getPaymentStatus(renterId: number, orderId: number) {
     // FIND ORDER
@@ -246,7 +243,6 @@ export class PaymentService {
     };
   }
 
-
   // STRIPE WEBHOOK
   async handleWebhook(rawBody: Buffer, signature: string) {
     // CHECK SIGNATURE
@@ -265,7 +261,7 @@ export class PaymentService {
       event = this.stripe.webhooks.constructEvent(
         rawBody,
         signature,
-        process.env.STRIPE_WEBHOOK_SECRET as string,
+        process.env.STRIPE_WEBHOOK_SECRET,
       );
     } catch (error) {
       console.error('Stripe webhook verification failed:', error);
@@ -279,7 +275,7 @@ export class PaymentService {
     switch (event.type) {
       // PAYMENT SUCCESS
       case 'checkout.session.completed': {
-        const session = event.data.object as Stripe.Checkout.Session;
+        const session = event.data.object;
 
         await this.handleCheckoutCompleted(session);
 
@@ -288,7 +284,7 @@ export class PaymentService {
 
       // CHECKOUT EXPIRED
       case 'checkout.session.expired': {
-        const session = event.data.object as Stripe.Checkout.Session;
+        const session = event.data.object;
 
         await this.handleCheckoutExpired(session);
 
@@ -297,7 +293,7 @@ export class PaymentService {
 
       // PAYMENT FAILED
       case 'payment_intent.payment_failed': {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        const paymentIntent = event.data.object;
 
         await this.handlePaymentFailed(paymentIntent);
 
@@ -315,7 +311,6 @@ export class PaymentService {
       received: true,
     };
   }
-
 
   // CHECKOUT SESSION COMPLETED
   private async handleCheckoutCompleted(session: Stripe.Checkout.Session) {
@@ -360,7 +355,6 @@ export class PaymentService {
       return;
     }
 
-
     // UPDATE PAYMENT
     payment.status = PaymentStatus.PAID;
 
@@ -374,7 +368,6 @@ export class PaymentService {
 
     console.log(`Payment ${payment.id} marked as PAID`);
 
-
     // FIND ORDER
     const order = await this.orderRepository.findOne({
       where: {
@@ -387,7 +380,6 @@ export class PaymentService {
 
       return;
     }
-
 
     // Shouldn't happen (sessions close by the deadline), but if money
     // arrives for an order that is no longer approved, flag it for a refund.
@@ -409,7 +401,6 @@ export class PaymentService {
 
     console.log(`Payment completed successfully for Order #${order.id}`);
   }
-
 
   // CHECKOUT EXPIRED
   private async handleCheckoutExpired(session: Stripe.Checkout.Session) {
@@ -440,7 +431,6 @@ export class PaymentService {
 
     console.log(`Payment ${payment.id} marked as CANCELLED`);
   }
-
 
   // PAYMENT INTENT FAILED
   private async handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {

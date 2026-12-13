@@ -52,8 +52,8 @@ export class AdminAuthService {
 
     // JWT payload
     const payload: JwtPayload = {
-      sub: admin.admin_id!,
-      email: admin.email!,
+      sub: admin.admin_id,
+      email: admin.email,
       role: Role.ADMIN,
     };
 
@@ -76,8 +76,7 @@ export class AdminAuthService {
 
   // ADMIN CREATION
   async createAdmin(createAdminDto: CreateAdminDto) {
-    const { full_name, email, password, phone, profile_image } =
-      createAdminDto;
+    const { full_name, email, password, phone, profile_image } = createAdminDto;
 
     // Check duplicate email
     const existingAdmin = await this.adminRepository.findOne({

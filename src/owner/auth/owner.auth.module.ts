@@ -5,9 +5,7 @@ import { OwnerAuthController } from './owner.auth.controller';
 import { OwnerAuthService } from './owner.auth.service';
 
 @Module({
-  imports: [
-    OwnerModule,
-  ],
+  imports: [OwnerModule],
   controllers: [OwnerAuthController],
   providers: [OwnerAuthService],
   exports: [OwnerAuthService],

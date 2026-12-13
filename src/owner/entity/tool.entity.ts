@@ -53,7 +53,7 @@ export class ToolEntity {
   @UpdateDateColumn({ name: 'updated_at' })
   updated_at!: Date;
 
-    @Column({
+  @Column({
     type: 'enum',
     enum: ToolStatus,
     default: ToolStatus.PENDING,

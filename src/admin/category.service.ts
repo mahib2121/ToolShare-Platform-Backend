@@ -18,7 +18,6 @@ export class CategoryService {
     private readonly categoryRepository: Repository<CategoryEntity>,
   ) {}
 
-
   // CREATE
   async create(createCategoryDto: CreateCategoryDto): Promise<CategoryEntity> {
     const { name } = createCategoryDto;
@@ -39,7 +38,6 @@ export class CategoryService {
     return this.categoryRepository.save(category);
   }
 
-
   // GET ALL
   async findAll(): Promise<CategoryEntity[]> {
     return this.categoryRepository.find({
@@ -48,7 +46,6 @@ export class CategoryService {
       },
     });
   }
-
 
   // GET ONE
   async findOne(id: number): Promise<CategoryEntity> {
@@ -62,7 +59,6 @@ export class CategoryService {
 
     return category;
   }
-
 
   // UPDATE
   async update(
@@ -86,7 +82,6 @@ export class CategoryService {
 
     return this.categoryRepository.save(category);
   }
-
 
   // DELETE
   async remove(id: number) {

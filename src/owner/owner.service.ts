@@ -13,7 +13,7 @@ import { OwnerEntity } from './entity/owner.entity';
 import { OwnerDTO } from './dto/owner.dto';
 
 import { CategoryEntity } from './entity/category.entity';
-import { ToolEntity, ToolStatus } from './entity/tool.entity';
+import { ToolEntity } from './entity/tool.entity';
 import { ToolDTO } from './dto/tool.dto';
 
 import { OrderList, OrderStatus } from '../renter/entity/orderlist.entity';
@@ -43,7 +43,6 @@ export class OwnerService {
     private readonly booking: BookingService,
     private readonly dataSource: DataSource,
   ) {}
-
 
   // OWNER METHODS
   getAllOwner(): Promise<OwnerEntity[]> {
@@ -208,7 +207,10 @@ export class OwnerService {
 
     await this.ownerRepo.update(id, ownerData);
 
-    if (ownerData.profile_image && ownerData.profile_image !== owner.profile_image) {
+    if (
+      ownerData.profile_image &&
+      ownerData.profile_image !== owner.profile_image
+    ) {
       await this.storage.remove(owner.profile_image);
     }
 
@@ -226,7 +228,6 @@ export class OwnerService {
     await this.storage.remove(owner.profile_image);
   }
 
-
   // ORDER MANAGEMENT
   // GET OWNER'S ORDERS
   async getOwnerOrders(ownerId: number) {
@@ -242,7 +243,6 @@ export class OwnerService {
       throw new NotFoundException('Owner not found');
     }
 
-  
     // Get orders containing owner's tools
     const orders = await this.orderRepo
       .createQueryBuilder('order')
@@ -257,7 +257,6 @@ export class OwnerService {
 
     return orders;
   }
-
 
   // Loads a pending order and checks every tool in it belongs to this owner
   private async findPendingOrderForOwner(

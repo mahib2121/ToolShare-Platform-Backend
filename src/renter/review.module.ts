@@ -9,9 +9,7 @@ import { ReviewController } from './review.controller';
 import { ReviewService } from './review.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Review, Renter, ToolEntity]),
-  ],
+  imports: [TypeOrmModule.forFeature([Review, Renter, ToolEntity])],
 
   controllers: [ReviewController],
   providers: [ReviewService],

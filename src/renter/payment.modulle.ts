@@ -6,9 +6,7 @@ import { PaymentService } from './payment.service';
 import { PaymentController } from './payment.controller';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Payment, OrderList]),
-  ],
+  imports: [TypeOrmModule.forFeature([Payment, OrderList])],
 
   controllers: [PaymentController],
   providers: [PaymentService],

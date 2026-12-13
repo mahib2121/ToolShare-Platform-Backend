@@ -13,7 +13,6 @@ import { BookingModule } from '../booking/booking.module';
   imports: [
     TypeOrmModule.forFeature([Renter, OrderList, ToolEntity]),
     BookingModule,
-
   ],
 
   controllers: [RenterController],
