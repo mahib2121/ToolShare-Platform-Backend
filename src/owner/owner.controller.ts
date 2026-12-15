@@ -13,7 +13,6 @@ import {
   ParseIntPipe,
   UseGuards,
   Patch,
-  BadRequestException,
 } from '@nestjs/common';
 import { OwnerService } from './owner.service';
 import { CategoryEntity } from './entity/category.entity';
@@ -102,12 +101,8 @@ export class OwnerController {
     @CurrentUser() user: JwtPayload,
   ): Promise<ToolEntity | null> {
     assertSelf(ownerid, user);
-    if (!myfile) {
-      throw new BadRequestException('A tool image (myfile) is required');
-    }
-
     return this.storage.withImage(myfile, AssetFolder.TOOL_IMAGE, (url) => {
-      tooldata.tool_image = url!;
+      tooldata.tool_image = url;
       return this.ownerService.createTool(ownerid, tooldata);
     });
   }

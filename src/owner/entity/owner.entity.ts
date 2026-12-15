@@ -31,8 +31,9 @@ export class OwnerEntity {
   @Column({ unique: true })
   phone!: string;
 
-  @Column()
-  profile_image!: string;
+  // Optional: an owner can register without a picture.
+  @Column({ type: 'character varying', nullable: true })
+  profile_image!: string | null;
 
   @Column({
     type: 'character varying',

@@ -1,4 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { del, put } from '@vercel/blob';
 
@@ -71,11 +70,20 @@ describe('StorageService', () => {
     });
   });
 
-  it('refuses a file that is not really an image', async () => {
+  it('accepts any file type, keeping the client name and type', async () => {
+    const gif = {
+      buffer: Buffer.from('GIF89a..........'),
+      mimetype: 'image/gif',
+      originalname: 'cat.gif',
+    } as Express.Multer.File;
+
     await expect(
-      storage.uploadImage(file(Buffer.alloc(20)), AssetFolder.TOOL_IMAGE),
-    ).rejects.toThrow(BadRequestException);
-    expect(putMock).not.toHaveBeenCalled();
+      storage.uploadImage(gif, AssetFolder.TOOL_IMAGE),
+    ).resolves.toBe(BLOB_URL);
+
+    const [path, , options] = putMock.mock.calls[0];
+    expect(path).toMatch(/^tools\/[0-9a-f-]{36}\.gif$/);
+    expect(options).toMatchObject({ contentType: 'image/gif' });
   });
 
   it('deletes the upload again when the database work fails', async () => {

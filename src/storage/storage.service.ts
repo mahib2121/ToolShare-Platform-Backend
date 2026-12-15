@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { extname } from 'path';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { del, put } from '@vercel/blob';
 
@@ -16,27 +17,23 @@ export class StorageService {
     return this.config.getOrThrow<string>('BLOB_READ_WRITE_TOKEN');
   }
 
-  // Uploads an image and returns its public URL.
+  // Uploads a file and returns its public URL. Any file type is accepted:
+  // JPG, PNG and WEBP are named from their bytes, anything else keeps the
+  // extension and Content-Type the client sent.
   async uploadImage(
-    file: Pick<Express.Multer.File, 'buffer'>,
+    file: Pick<Express.Multer.File, 'buffer'> &
+      Partial<Pick<Express.Multer.File, 'mimetype' | 'originalname'>>,
     folder: AssetFolder,
   ): Promise<string> {
     const type = detectImageType(file.buffer);
-    if (!type) {
-      throw new BadRequestException(
-        'Only JPG, PNG and WEBP images are allowed',
-      );
-    }
+    const ext = type?.ext ?? extname(file.originalname ?? '').slice(1);
+    const name = ext ? `${randomUUID()}.${ext}` : randomUUID();
 
-    const blob = await put(
-      `${folder}/${randomUUID()}.${type.ext}`,
-      file.buffer,
-      {
-        access: 'public',
-        contentType: type.mime,
-        token: this.token,
-      },
-    );
+    const blob = await put(`${folder}/${name}`, file.buffer, {
+      access: 'public',
+      contentType: type?.mime ?? (file.mimetype || 'application/octet-stream'),
+      token: this.token,
+    });
     return blob.url;
   }
 

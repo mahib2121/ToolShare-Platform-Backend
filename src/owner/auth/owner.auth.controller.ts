@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Post,
@@ -30,16 +29,12 @@ export class OwnerAuthController {
   @UsePipes(new ValidationPipe({ whitelist: true }))
   async addOwner(
     @Body() myobj: OwnerDTO,
-    @UploadedFile() myfile: Express.Multer.File,
+    @UploadedFile() myfile?: Express.Multer.File,
   ): Promise<OwnerEntity> {
-    if (!myfile) {
-      throw new BadRequestException('A profile image (myfile) is required');
-    }
-
     myobj.password = await bcrypt.hash(myobj.password, 10);
 
     return this.storage.withImage(myfile, AssetFolder.OWNER_PROFILE, (url) => {
-      myobj.profile_image = url!;
+      myobj.profile_image = url;
       return this.ownerAuthService.signUp(myobj);
     });
   }

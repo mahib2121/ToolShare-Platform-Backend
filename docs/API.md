@@ -57,7 +57,7 @@ In this doc, **Access** tells you who can call a route:
 
 - Routes that **upload an image** take `multipart/form-data`. This doc shows their text fields as JSON for readability. In Postman, choose **Body → form-data**, add each field as a Text row, and add the image as a File row.
 - All other routes take `application/json`.
-- Images must be JPG, PNG or WEBP, and at most 2 MB. They are stored on Vercel Blob, and the response gives back a URL.
+- **Pictures are optional everywhere, with no type or size limit.** They are stored on Vercel Blob, and the response gives back a URL. A record saved without a picture has `null` in its picture field, so the frontend should show a placeholder.
 - Most routes drop unknown fields without complaint. Renter auth, renter profile and review routes instead **reject** unknown fields with `400`.
 
 ### Response values
@@ -219,7 +219,7 @@ Access: Public · `multipart/form-data`
 | `password` | required, at least 6 characters |
 | `phone` | required, unique |
 | `nidNumber` | required, exactly 10 digits |
-| `myfile` | **required** profile image |
+| `myfile` | optional profile image |
 
 ```json
 {
@@ -231,7 +231,7 @@ Access: Public · `multipart/form-data`
 }
 ```
 
-Also send `myfile` = the profile photo. A welcome email is sent.
+Optionally send `myfile` = the profile photo. A welcome email is sent.
 
 **Response `201`**
 
@@ -321,7 +321,7 @@ New tools start as `pending` and appear on `GET /tools` once an admin approves t
 | `rental_price_per_day` | number | required | optional | more than 0 |
 | `location` | string | required | optional | max 255 chars |
 | `category_id` | integer | required | optional | an id from `GET /owner/category-name` |
-| `myfile` | image | required | optional | the tool photo |
+| `myfile` | file | optional | optional | the tool photo |
 
 ### `POST /owner/createtool/:ownerid`
 
@@ -339,7 +339,7 @@ Access: Owner, Self · `multipart/form-data`
 }
 ```
 
-Also send `myfile` = the tool photo.
+Optionally send `myfile` = the tool photo. Without one, `tool_image` is `null`.
 
 **Response `201`**
 
@@ -906,7 +906,7 @@ For validation errors `message` is an array; for other errors it is a single str
 
 | Code | When |
 |---|---|
-| `400` | a field fails validation, an unknown field is sent to a strict route, a required image is missing, a file is the wrong type or over 2 MB, or dates are wrong |
+| `400` | a field fails validation, an unknown field is sent to a strict route, or dates are wrong |
 | `401` | no token; the token is invalid or expired; or the login details are wrong |
 | `403` | the token's role isn't allowed here, a Self route has another user's id, or the record belongs to someone else |
 | `404` | the record doesn't exist (or a tool isn't approved, on public and booking routes) |
