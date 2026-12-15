@@ -14,7 +14,7 @@ import { OwnerDTO } from './dto/owner.dto';
 
 import { CategoryEntity } from './entity/category.entity';
 import { ToolEntity } from './entity/tool.entity';
-import { ToolDTO } from './dto/tool.dto';
+import { ToolDTO, UpdateToolDTO } from './dto/tool.dto';
 
 import { OrderList, OrderStatus } from '../renter/entity/orderlist.entity';
 
@@ -141,10 +141,11 @@ export class OwnerService {
     });
   }
 
-  async updateTool(
+  // Loads a tool with its category and owner, and checks the owner
+  private async findOwnTool(
     id: number,
     ownerId: number,
-    tooldata: ToolDTO,
+    action: string,
   ): Promise<ToolEntity> {
     const tool = await this.toolRepo.findOne({
       where: { id },
@@ -159,8 +160,29 @@ export class OwnerService {
     }
 
     if (tool.owner?.id !== ownerId) {
-      throw new ForbiddenException('You can only edit your own tools');
+      throw new ForbiddenException(`You can only ${action} your own tools`);
     }
+
+    return tool;
+  }
+
+  // One of the owner's own tools, whatever its status
+  getOwnTool(id: number, ownerId: number): Promise<ToolEntity> {
+    return this.findOwnTool(id, ownerId, 'view');
+  }
+
+  async updateTool(
+    id: number,
+    ownerId: number,
+    input: UpdateToolDTO,
+  ): Promise<ToolEntity> {
+    const tool = await this.findOwnTool(id, ownerId, 'edit');
+
+    // Fields the client left out are undefined; drop them so they
+    // don't overwrite the stored values.
+    const tooldata = Object.fromEntries(
+      Object.entries(input).filter(([, value]) => value !== undefined),
+    ) as UpdateToolDTO;
 
     let category = tool.category;
 

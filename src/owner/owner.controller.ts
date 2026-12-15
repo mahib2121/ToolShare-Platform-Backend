@@ -18,7 +18,7 @@ import {
 import { OwnerService } from './owner.service';
 import { CategoryEntity } from './entity/category.entity';
 import { ToolEntity } from './entity/tool.entity';
-import { ToolDTO } from './dto/tool.dto';
+import { ToolDTO, UpdateToolDTO } from './dto/tool.dto';
 import { UpdateOwnerDTO } from './dto/update-owner.dto';
 import { JwtRolesGuard } from '../auth/jwt-roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -120,7 +120,7 @@ export class OwnerController {
   @UseInterceptors(ImageUpload('myfile'))
   updateTool(
     @Param('id', ParseIntPipe) id: number,
-    @Body() tooldata: ToolDTO,
+    @Body() tooldata: UpdateToolDTO,
     @UploadedFile() myfile: Express.Multer.File,
     @CurrentUser() user: JwtPayload,
   ): Promise<ToolEntity> {
@@ -128,6 +128,18 @@ export class OwnerController {
       if (url) tooldata.tool_image = url;
       return this.ownerService.updateTool(id, user.sub, tooldata);
     });
+  }
+
+  // URL: http://localhost:7000/owner/tool/1
+  // One of the logged-in owner's tools, including pending and rejected ones
+  @UseGuards(JwtRolesGuard)
+  @Roles(Role.OWNER)
+  @Get('tool/:id')
+  getOwnTool(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ToolEntity> {
+    return this.ownerService.getOwnTool(id, user.sub);
   }
 
   // URL: http://localhost:7000/owner/update/1

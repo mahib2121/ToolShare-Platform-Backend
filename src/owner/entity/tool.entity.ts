@@ -60,8 +60,10 @@ export class ToolEntity {
   })
   status!: ToolStatus;
 
-  @Column()
-  tool_image!: string;
+  // Optional: a tool can be listed without an image.
+  // The type is set explicitly because `string | null` can't be inferred.
+  @Column({ type: 'character varying', nullable: true })
+  tool_image!: string | null;
 
   // Relationship with Category
   // @ManyToOne(() => CategoryEntity, (category) => category.tools)
